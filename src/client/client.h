@@ -6,11 +6,13 @@
 #include "../headers/utils.h"
 
 // chi puo' vedere una voce: bit, cosi' si combinano con |
+
 #define R_GUEST	1
 #define R_USER	2
 #define R_ADMIN	4
 
-// stili ANSI: usarli sempre attraverso col(), vedi ui.c
+// stili ANSI
+
 #define C_RESET		"\033[0m"
 #define C_BOLD		"\033[1m"
 #define C_RED		"\033[31m"
@@ -18,10 +20,12 @@
 #define C_YELLOW	"\033[33m"
 
 // stampa
-#define BANNER_PATH "src/data/banner.txt"
-#define WELCOME_PATH "src/data/welcome.txt"
 
-// ritorno di input e azioni (prefisso diverso da CMD_, gia' usato dal protocollo)
+#define BANNER_PATH "src/data/banner.txt"
+#define BYE_PATH "src/data/bye.txt"
+
+// ritorno di input e azioni
+
 #define RET_OK		0
 #define RET_CANCEL	1	// campo vuoto: torna al menu
 #define RET_EOF		2	// CTRL-D
@@ -75,5 +79,16 @@ void		clear_screen(void);
 int			wait_enter(void);
 void		print_error(const t_resp *r);
 void		print_bookings(const t_resp *r);
+void		print_stations(const t_resp *r);
+int			run_menu(const char *titolo, const char *voci[], int count);
 
+// --- menu.c ---
+
+int			start_menu(t_client *c);
+int			login_menu(t_client *c);
+int			user_menu(t_client *c);
+int			admin_menu(t_client *c);
+int			my_screen(t_client *c);
+int			all_screen(t_client *c);
+int			stations_screen(t_client *c);
 #endif

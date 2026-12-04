@@ -1,5 +1,5 @@
 #include "./client.h"
-
+#include <termios.h>
 /*
 ** Stampa a schermo: colori, tabelle, messaggi di errore.
 ** Qui non si legge e non si scrive sul socket: le risposte arrivano gia'
@@ -11,8 +11,30 @@
 // la prima parola non si stampa, le altre 7 sono le colonne.
 #define BOOKING_FIELDS	8
 #define BOOKING_COLS	7
+#define STATION_FIELDS	3
+#define STATION_COLS	2
 
 // --- funzioni di supporto ----------------------------------------------------
+
+static struct termios orig_termios;
+
+static void disable_raw_mode(void) {
+	tcsetattr(STDIN_FILENO, TCSAFLUSH, &orig_termios);
+	write(STDOUT_FILENO, "\033[?25h\033[0m\n", 11);
+}
+
+static void enable_raw_mode(void) {
+	tcgetattr(STDIN_FILENO, &orig_termios);
+	atexit(disable_raw_mode);
+
+	struct termios raw = orig_termios;
+	raw.c_lflag &= ~(ICANON | ECHO);
+	raw.c_cc[VMIN] = 1;
+	raw.c_cc[VTIME] = 0;
+
+	tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw);
+	write(STDOUT_FILENO, "\033[?25l", 6);
+}
 
 // stampa una linea orizzontale: +------+----------+ ...
 static void	print_hline(const int *widths, int ncols)
@@ -197,4 +219,86 @@ void	print_bookings(const t_resp *r)
 		i++;
 	}
 	print_hline(widths, BOOKING_COLS);
+}
+
+void	print_stations(const t_resp *r)
+{
+	static const char	*head[STATION_COLS] = {"id", "tipo"};
+	static const int	widths[STATION_COLS] = {8, 25};
+	char				*fields[STATION_FIELDS];
+	char				copy[MAX_LINE];
+	int					i;
+
+	if (!r)
+		return ;
+	if (r->n == 0)
+	{
+		printf("Nessuna stazione trovata\n");
+		return ;
+	}
+	print_hline(widths, STATION_COLS);
+	print_cells(head, widths, STATION_COLS);
+	print_hline(widths, STATION_COLS);
+	i = 0;
+	while (i < r->n)
+	{
+		if (copy_str(copy, r->rows[i], sizeof(copy)) == 0
+			&& split_fields(copy, ' ', fields, STATION_FIELDS) == STATION_FIELDS
+			&& strcmp(fields[0], "STATION") == 0)
+			print_cells((const char *const *)fields + 1, widths, STATION_COLS);
+		else
+			printf("%s\n", r->rows[i]);
+		i++;
+	}
+	print_hline(widths, STATION_COLS);
+}
+
+// disegna le voci del menu e legge l'input dell'utente. L'utente potrà scorrere il menù
+// con le frecce e selezionare una voce con invio.
+// Ritorna l'indice della posizione selezionata.
+int run_menu(const char *titolo, const char *voci[], int count)
+{
+	int selected = 0;
+
+	enable_raw_mode();
+	while (1)
+	{
+		clear_screen();
+		print_banner(BANNER_PATH);
+		printf("--- %s%s ---%s\n\n", C_BOLD, titolo, C_RESET);
+
+		for (int i = 0; i < count; i++)
+		{
+			if (i == selected)
+				printf("  \033[7;1m > %s %s\n", voci[i], C_RESET); // inverte il colore del testo selezionato
+			else
+				printf("    %s\n", voci[i]);
+		}
+
+		printf("\nUsa Frecce Su/Giu per spostarti, Invio per selezionare.\n");
+		fflush(stdout);
+
+		char c;
+		if (read(STDIN_FILENO, &c, 1) <= 0)
+			return (disable_raw_mode(), -1);
+
+		if (c == '\n' || c == '\r')
+			return (disable_raw_mode(), selected);
+
+		if (c == '\033')
+		{
+			char seq[2];
+			if (read(STDIN_FILENO, &seq[0], 1) == 1 &&
+			   read(STDIN_FILENO, &seq[1], 1) == 1)
+			{
+				if (seq[0] == '[')
+				{
+					if (seq[1] == 'A')
+						selected = (selected - 1 + count) % count;
+					else if (seq[1] == 'B')
+						selected = (selected + 1) % count;
+				}
+			}
+		}
+	}
 }
