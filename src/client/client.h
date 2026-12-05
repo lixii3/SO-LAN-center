@@ -82,6 +82,7 @@ int			wait_enter(void);
 void		print_error(const t_resp *r);
 void		print_bookings(const t_resp *r);
 void		print_stations(const t_resp *r);
+void		print_conflicts(const t_resp *r);
 int			run_menu(const char *titolo, const char *voci[], int count);
 
 // --- menu.c ---

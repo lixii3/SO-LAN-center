@@ -202,11 +202,10 @@ int	ask_filters(int is_all, char *out)
 	int			id;
 	char		station[10];
 	char		date[DATE_LEN];
-	const char	**status;
+	const char	*status;
 	char		user[MAX_USERNAME];
 	char	keys[5][10] = {"id=", "station=", "date=", "status=", "user="};
 
-	status = NULL;
 	printf("(lascia vuota una voce per escluderla dai filtri) ...\n");
 	if (ask_id("Id prenotazione", &id) == RET_OK)
 		sprintf(&out[strlen(out)], " %s%i", keys[0], id);
@@ -215,10 +214,11 @@ int	ask_filters(int is_all, char *out)
 		sprintf(&out[strlen(out)], " %s%s", keys[1], station);
 	if (ask_date("data", date) == RET_OK)
 		sprintf(&out[strlen(out)], " %s%s", keys[2], date);
-	if (ask_status("stato (pending, approved, rejected)", status) == RET_OK)
-		sprintf(&out[strlen(out)], " %s%s", keys[3], *status);
-	if (is_all && ask_field("utente", user, MAX_USERNAME) == RET_OK)
-	sprintf(&out[strlen(out)], " %s%s", keys[3], *status);
+	if (ask_status("stato (pending, approved, rejected)", &status) == RET_OK)
+		sprintf(&out[strlen(out)], " %s%s", keys[3], status);
+	if (is_all && ask_optional("utente", user, MAX_USERNAME) == RET_OK
+		&& strlen(user) > 0)
+		sprintf(&out[strlen(out)], " %s%s", keys[4], user);
 	if (strlen(out) > 0)
 		return (RET_OK);
 	return (-1);

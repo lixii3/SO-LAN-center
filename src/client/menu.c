@@ -13,7 +13,6 @@ static int	login_opt(t_client *c)
 	ask_field("username", username, MAX_USERNAME);
 	ask_field("password", psswd, MAX_PASSWORD);
 	sprintf(line, "%s %s %s", CMD_LOGIN, username, psswd);
-	send_line(c->fd, line);
 	respCode = request(c, line, 0, &resp);
 	if (respCode != RET_OK)
 		return (respCode);
@@ -83,16 +82,14 @@ static int	book_opt(t_client *c)
 	t_resp	resp;
 
 	clear_screen();
-	if ((ret = ask_field("Quale postazione vuoi prenotare? (specifica il suo id)", station, 10)) != RET_OK)
-		return (ret);
-	if ((ret = ask_date("In quale giorno? (GG-MM-AA)", date)) != RET_OK)
-		return (ret);
-	if ((ret = ask_time("Dalle ore (HH:MM)", from)) != RET_OK)
-		return (ret);
-	if ((ret = ask_time("Alle ore (HH:MM)", to)) != RET_OK)
-		return (ret);
+	ret = ask_field("Quale postazione vuoi prenotare? (specifica il suo id)", station, 10);
+	ret = ask_date("In quale giorno? (GG-MM-AA)", date);
+	ret = ask_time("Dalle ore (HH:MM)", from);
+	ret = ask_time("Alle ore (HH:MM)", to);
+	if (ret != RET_OK)
+		return (RET_OK);
 	sprintf(line, "%s %s %s %s %s", CMD_BOOK, station, date, from, to);
-	ret = request(c, line, 1, &resp);
+	ret = request(c, line, 0, &resp);
 	if (ret != RET_OK)
 		return (free_resp(&resp), ret);
 	if (resp.ok)
@@ -149,9 +146,72 @@ static int	my_all_opt(t_client *c, int is_all)
 		return (free_resp(&resp), ret);
 	if (resp.ok)
 		print_bookings(&resp);
-	{
+	else
 		print_error(&resp);
-	}
+	wait_enter();
+	return (free_resp(&resp), ret);
+}
+
+static int	approve_opt(t_client *c)
+{
+	int		ret;
+	int		id;
+	char	line[MAX_LINE];
+	t_resp	resp;
+
+	clear_screen();
+	id = -1;
+	ret = ask_id("ID della prenotazione da approvare", &id);
+	sprintf(line, "%s %d", CMD_APPROVE, id);
+	ret = request(c, line, 0, &resp);
+	if (ret != RET_OK)
+		return (free_resp(&resp), ret);
+	if (resp.ok)
+		printf("Prenotazione approvata con successo!\n");
+	else
+		print_error(&resp);
+	wait_enter();
+	return (free_resp(&resp), ret);
+}
+
+static int	set_opt(t_client *c)
+{
+	int			ret;
+	int			id;
+	const char	*status;
+	char		line[MAX_LINE];
+	t_resp		resp;
+
+	id = -1;
+	status = "PENDING";
+	clear_screen();
+	ret = ask_id("ID della prenotazione", &id);
+	ret = ask_status("Nuovo stato (pending, approved, rejected)", &status);
+	sprintf(line, "%s %d %s", CMD_SET, id, status);
+	ret = request(c, line, 0, &resp);
+	if (ret != RET_OK)
+		return (free_resp(&resp), ret);
+	if (resp.ok)
+		printf("Stato della prenotazione aggiornato con successo!\n");
+	else
+		print_error(&resp);
+	wait_enter();
+	return (free_resp(&resp), ret);
+}
+
+static int	conflicts_opt(t_client *c)
+{
+	int		ret;
+	t_resp	resp;
+
+	clear_screen();
+	ret = request(c, CMD_CONFLICTS, 1, &resp);
+	if (ret != RET_OK)
+		return (free_resp(&resp), ret);
+	if (resp.ok)
+		print_conflicts(&resp);
+	else
+		print_error(&resp);
 	wait_enter();
 	return (free_resp(&resp), ret);
 }
@@ -223,7 +283,7 @@ int	user_menu(t_client *c)
 
 int	admin_menu(t_client *c)
 {
-	const char	*voci[10] = {"BOOK A STATION", "SEE STATIONS", "MY BOOKINGS",
+	const char	*voci[9] = {"BOOK A STATION", "SEE STATIONS", "MY BOOKINGS",
 		"SEE ALL BOOKINGS", "APPROVE A BOOKING", "SET BOOKING STATE",
 		"SEE BOOKING CONFLICTS", "LOGOUT", "QUIT"};
 
@@ -240,11 +300,11 @@ int	admin_menu(t_client *c)
 	case 3:
 		return (my_all_opt(c, 1));
 	case 4:
-		return (logout_opt(c));
+		return (approve_opt(c));
 	case 5:
-		return (logout_opt(c));
+		return (set_opt(c));
 	case 6:
-		return (logout_opt(c));
+		return (conflicts_opt(c));
 	case 7:
 		return (logout_opt(c));
 	case 8:

@@ -143,7 +143,6 @@ int	wait_enter(void)
 void	print_error(const t_resp *r)
 {
 	// coppie codice -> messaggio, terminate da NULL
-	printf(r->first);
 	static const char	*msgs[][2] = {
 	{ERR_UNKNOWN_COMMAND, "Comando sconosciuto"},
 	{ERR_SYNTAX, "Parametri mancanti o scritti male"},
@@ -252,6 +251,32 @@ void	print_stations(const t_resp *r)
 		i++;
 	}
 	print_hline(widths, STATION_COLS);
+}
+
+void	print_conflicts(const t_resp *r)
+{
+	char	*fields[3];
+	char	copy[MAX_LINE];
+	int		i;
+
+	if (!r)
+		return ;
+	if (r->n == 0)
+	{
+		printf("Nessun conflitto trovato\n");
+		return ;
+	}
+	i = 0;
+	while (i < r->n)
+	{
+		if (copy_str(copy, r->rows[i], sizeof(copy)) == 0
+			&& split_fields(copy, ' ', fields, 3) == 3
+			&& strcmp(fields[0], "CONFLICT") == 0)
+			printf("Conflitto tra le prenotazioni %s e %s\n", fields[1], fields[2]);
+		else
+			printf("%s\n", r->rows[i]);
+		i++;
+	}
 }
 
 // disegna le voci del menu e legge l'input dell'utente. L'utente potrà scorrere il menù
