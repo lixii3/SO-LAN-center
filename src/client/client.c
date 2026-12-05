@@ -24,11 +24,10 @@ int main(int argc, char *argv[]) {
 	// il client senza messaggi: ignorandolo e' send_line a ritornare errore
 	signal(SIGPIPE, SIG_IGN);
 	signal(SIGINT, intHandler);
-
 	bzero(&client, sizeof(client));
 	client.role = R_GUEST;
 	client.fd = connect_server(serverIP);
-	ret = login_menu(&client);
+	ret = start_menu(&client);
 	if (ret == RET_LOST)
 		perror("Qualcosa è andato storto :(");
 	exit(0);

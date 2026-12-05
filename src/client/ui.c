@@ -143,6 +143,7 @@ int	wait_enter(void)
 void	print_error(const t_resp *r)
 {
 	// coppie codice -> messaggio, terminate da NULL
+	printf(r->first);
 	static const char	*msgs[][2] = {
 	{ERR_UNKNOWN_COMMAND, "Comando sconosciuto"},
 	{ERR_SYNTAX, "Parametri mancanti o scritti male"},

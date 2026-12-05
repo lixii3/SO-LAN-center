@@ -70,6 +70,8 @@ int		ask_date(const char *label, char *buf);
 int		ask_time(const char *label, char *buf);
 int		ask_id(const char *label, int *id);
 int		ask_status(const char *label, const char **status);
+int		ask_filters(int is_admin, char *out);
+
 
 // --- ui.c: stampa a schermo ---
 
@@ -85,7 +87,7 @@ int			run_menu(const char *titolo, const char *voci[], int count);
 // --- menu.c ---
 
 int			start_menu(t_client *c);
-int			login_menu(t_client *c);
+int			guest_menu(t_client *c);
 int			user_menu(t_client *c);
 int			admin_menu(t_client *c);
 int			my_screen(t_client *c);

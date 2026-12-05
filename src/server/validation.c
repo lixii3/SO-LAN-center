@@ -87,7 +87,6 @@ static const char	*check_login(char **argv, int argc)
 }
 
 // BOOK <postazione> <data> <inizio> <fine>
-// (che la postazione esista lo controlla chi esegue il comando)
 static const char	*check_book(char **argv, int argc)
 {
 	t_date	date;
@@ -96,6 +95,8 @@ static const char	*check_book(char **argv, int argc)
 	int		duration;
 	int		past;
 
+	if (storage_find_station(argv[1]) == 0)
+		return (ERR_NO_SUCH_STATION);
 	if (argc != 5 || !fits(argv[1], MAX_STATION))
 		return (ERR_SYNTAX);
 	if (str_to_date(argv[2], &date) < 0)

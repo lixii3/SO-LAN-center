@@ -8,48 +8,51 @@ static int	login_opt(t_client *c)
 	char	psswd[MAX_PASSWORD];
 	char	line[MAX_LINE];
 	t_resp	resp;
+
 	clear_screen();
-	ask_field("username: ", username, MAX_USERNAME);
-	ask_field("password: ", psswd, MAX_PASSWORD);
+	ask_field("username", username, MAX_USERNAME);
+	ask_field("password", psswd, MAX_PASSWORD);
 	sprintf(line, "%s %s %s", CMD_LOGIN, username, psswd);
 	send_line(c->fd, line);
 	respCode = request(c, line, 0, &resp);
-	if (respCode == RET_OK)
+	if (respCode != RET_OK)
+		return (respCode);
+	if (resp.ok)
 	{
-		if (resp.ok)
-		{
-			strcpy(c->username, username);
-			if (strcmp(resp.first, RESP_OK " " ROLE_ADMIN) == 0)
-				c->role = R_ADMIN;
-			else
-				c->role = R_USER;
-		}
+		strcpy(c->username, username);
+		if (strcmp(resp.first, RESP_OK " " ROLE_ADMIN) == 0)
+			c->role = R_ADMIN;
 		else
-			print_error(&resp);
+			c->role = R_USER;
 	}
+	else
+		print_error(&resp);
+	free_resp(&resp);
 	return (respCode);
 }
 
-/*
+
 static int	logout_opt(t_client *c)
 {
 	int		respCode;
-	t_resp	*resp;
+	t_resp	resp;
 
-	respCode = request(c, CMD_LOGOUT, 0, resp);
-	if (respCode == RET_OK)
+	respCode = request(c, CMD_LOGOUT, 0, &resp);
+	if (respCode != RET_OK)
+		return (respCode);
+	if (resp.ok)
 	{
-		if (resp->ok)
-		{
-			c->role = R_GUEST;
-			bzero(c->username, MAX_USERNAME);
-		}
-		else
-			print_error(resp);
+		c->role = R_GUEST;
+		bzero(c->username, MAX_USERNAME);
 	}
-	return (respCode);
+	else
+	{
+		print_error(&resp);
+		sleep(2);
+	}
+	return (free_resp(&resp), respCode);
 }
-*/
+
 
 static int	quit_opt(t_client *c)
 {
@@ -63,11 +66,96 @@ static int	quit_opt(t_client *c)
 		{
 			clear_screen();
 			print_banner(BYE_PATH);
-			return (RET_END);
+			return (free_resp(&resp), RET_END);
 		}
 	}
-	return (RET_LOST);
+	return (free_resp(&resp), RET_LOST);
 }
+
+static int	book_opt(t_client *c)
+{
+	int		ret;
+	char	station[10];
+	char	date[DATE_LEN];
+	char	from[TIME_LEN];
+	char	to[TIME_LEN];
+	char	line[MAX_LINE];
+	t_resp	resp;
+
+	clear_screen();
+	if ((ret = ask_field("Quale postazione vuoi prenotare? (specifica il suo id)", station, 10)) != RET_OK)
+		return (ret);
+	if ((ret = ask_date("In quale giorno? (GG-MM-AA)", date)) != RET_OK)
+		return (ret);
+	if ((ret = ask_time("Dalle ore (HH:MM)", from)) != RET_OK)
+		return (ret);
+	if ((ret = ask_time("Alle ore (HH:MM)", to)) != RET_OK)
+		return (ret);
+	sprintf(line, "%s %s %s %s %s", CMD_BOOK, station, date, from, to);
+	ret = request(c, line, 1, &resp);
+	if (ret != RET_OK)
+		return (free_resp(&resp), ret);
+	if (resp.ok)
+		printf("Prenotazione effettuata con successo!\n");
+	else
+		print_error(&resp);
+	wait_enter();
+	return (free_resp(&resp), ret);
+}
+
+static int	stations_opt(t_client *c)
+{
+	int		ret;
+	t_resp	resp;	
+
+	clear_screen();
+	ret = request(c, CMD_STATIONS, 1, &resp);
+	if (ret != RET_OK)
+		return (free_resp(&resp), ret);
+	if (resp.ok)
+	{
+		print_stations(&resp);
+		wait_enter();
+	}
+	else
+	{
+		print_error(&resp);
+		wait_enter();
+	}
+	wait_enter();
+	return (free_resp(&resp), ret);
+}
+
+static int	my_all_opt(t_client *c, int is_all)
+{
+	int		ret;
+	t_resp	resp;
+	char	line[MAX_LINE];
+	const char	*voci[3] = {"SI", "NO"};
+	int		opt = 1;
+	const char	*cmd;
+
+	clear_screen();
+	if (is_all)
+		cmd = CMD_ALL;
+	else
+		cmd = CMD_MY;
+	opt = run_menu("BOOKINGS ESISTENTI\nVuoi applicare dei filtri di ricerca?", voci, 2);
+	strcpy(line, cmd);
+	if (opt == 0)
+		ask_filters(is_all, &line[strlen(line)]);
+	ret = request(c, line, 1, &resp);
+	if (ret != RET_OK)
+		return (free_resp(&resp), ret);
+	if (resp.ok)
+		print_bookings(&resp);
+	{
+		print_error(&resp);
+	}
+	wait_enter();
+	return (free_resp(&resp), ret);
+}
+
 
 int	start_menu(t_client *c)
 {
@@ -77,7 +165,7 @@ int	start_menu(t_client *c)
 	switch (c->role)
 	{
 		case R_GUEST:
-			ret = login_menu(c);
+			ret = guest_menu(c);
 			break;
 		case R_USER:
 			ret = user_menu(c);
@@ -93,7 +181,7 @@ int	start_menu(t_client *c)
 	return (start_menu(c));
 }
 
-int	login_menu(t_client *c)
+int	guest_menu(t_client *c)
 {
 	const char	*voci[2] = {"LOGIN", "QUIT"};
 	int		choice;
@@ -112,60 +200,56 @@ int	login_menu(t_client *c)
 
 int	user_menu(t_client *c)
 {
-	const char	*voci[5] = {"BOOK A STATION", "SEE STATIONS", "MY BOOKINGS", "LOGOUT", "QUIT"};
+	const char	*voci[6] = {"BOOK A STATION", "SEE STATIONS", "MY BOOKINGS", "LOGOUT", "QUIT"};
 	int		choice;
 
 	choice = run_menu("MENU PRINCIPALE", voci, 5);
-	(void) c;
 	switch (choice)
 	{
 	case 0:
-		// code
-		break;
+		return (book_opt(c));
 	case 1:
-		//
+		return (stations_opt(c));
 	case 2:
-		//
+		return (my_all_opt(c, 0));
+	case 3:
+		return (logout_opt(c));
+	case 4:
+		return (quit_opt(c));
 	default:
-		break;
+		return (-1);
 	}
-	return 0;
 }
 
 int	admin_menu(t_client *c)
 {
-	const char	*voci[9] = {"BOOK A STATION", "SEE STATIONS", "MY BOOKINGS",
+	const char	*voci[10] = {"BOOK A STATION", "SEE STATIONS", "MY BOOKINGS",
 		"SEE ALL BOOKINGS", "APPROVE A BOOKING", "SET BOOKING STATE",
 		"SEE BOOKING CONFLICTS", "LOGOUT", "QUIT"};
 
 	int		choice;
-	choice = run_menu("LAN - CENTER", voci, sizeof(voci));
-	switch (choice)
+	choice = run_menu("LAN - CENTER", voci, 9);
+		switch (choice)
 	{
 	case 0:
-		return quit_opt(c);
+		return (book_opt(c));
 	case 1:
-		// TODO: implement admin actions.
-		break;
+		return (stations_opt(c));
+	case 2:
+		return (my_all_opt(c, 0));
+	case 3:
+		return (my_all_opt(c, 1));
+	case 4:
+		return (logout_opt(c));
+	case 5:
+		return (logout_opt(c));
+	case 6:
+		return (logout_opt(c));
+	case 7:
+		return (logout_opt(c));
+	case 8:
+		return (quit_opt(c));
 	default:
-		break;
+		return (-1);
 	}
-	return 0;
-}
-
-int	my_screen(t_client *c)
-{
-	(void) c;
-	return 0;
-}
-int stations_screen(t_client *c)
-{
-	(void) c;
-	return 0;
-}
-
-int	all_screen(t_client *c)
-{
-	(void) c;
-	return 0;
 }

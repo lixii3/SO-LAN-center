@@ -192,3 +192,34 @@ int	ask_status(const char *label, const char **status)
 		printf("Stato non valido (PENDING, APPROVED o REJECTED)\n");
 	}
 }
+
+// Chiede tuuti i possibili filtri per le azioni MY e ALL.
+// Scrive la stringa formattata [chiave1=valore1 chiave2=valore2 ...] in out.
+// out deve essere almeno di size MAX_LINE;
+// Ritorna RET_OK se almeno un filtro è stato inserito, -1 altrimenti.
+int	ask_filters(int is_all, char *out)
+{
+	int			id;
+	char		station[10];
+	char		date[DATE_LEN];
+	const char	**status;
+	char		user[MAX_USERNAME];
+	char	keys[5][10] = {"id=", "station=", "date=", "status=", "user="};
+
+	status = NULL;
+	printf("(lascia vuota una voce per escluderla dai filtri) ...\n");
+	if (ask_id("Id prenotazione", &id) == RET_OK)
+		sprintf(&out[strlen(out)], " %s%i", keys[0], id);
+	ask_optional("Id postazione", station, 10);
+	if (strlen(station) > 0)
+		sprintf(&out[strlen(out)], " %s%s", keys[1], station);
+	if (ask_date("data", date) == RET_OK)
+		sprintf(&out[strlen(out)], " %s%s", keys[2], date);
+	if (ask_status("stato (pending, approved, rejected)", status) == RET_OK)
+		sprintf(&out[strlen(out)], " %s%s", keys[3], *status);
+	if (is_all && ask_field("utente", user, MAX_USERNAME) == RET_OK)
+	sprintf(&out[strlen(out)], " %s%s", keys[3], *status);
+	if (strlen(out) > 0)
+		return (RET_OK);
+	return (-1);
+}
