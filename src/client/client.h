@@ -82,16 +82,14 @@ int			wait_enter(void);
 void		print_error(const t_resp *r);
 void		print_bookings(const t_resp *r);
 void		print_stations(const t_resp *r);
-void		print_conflicts(const t_resp *r);
+void		print_conflicts(t_client *c, const t_resp *r);
 int			run_menu(const char *titolo, const char *voci[], int count);
+void		display_bookings(t_client *c, const char *cmd, char **filters, int size);
 
 // --- menu.c ---
 
-int			start_menu(t_client *c);
+int			menu(t_client *c);
 int			guest_menu(t_client *c);
 int			user_menu(t_client *c);
 int			admin_menu(t_client *c);
-int			my_screen(t_client *c);
-int			all_screen(t_client *c);
-int			stations_screen(t_client *c);
 #endif

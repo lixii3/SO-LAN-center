@@ -36,6 +36,13 @@ static void enable_raw_mode(void) {
 	write(STDOUT_FILENO, "\033[?25l", 6);
 }
 
+// genera il suono di notifica base
+static void	notify_sound(void)
+{
+	fputc('\a', stdout);
+	fflush(stdout);
+}
+
 // stampa una linea orizzontale: +------+----------+ ...
 static void	print_hline(const int *widths, int ncols)
 {
@@ -253,11 +260,13 @@ void	print_stations(const t_resp *r)
 	print_hline(widths, STATION_COLS);
 }
 
-void	print_conflicts(const t_resp *r)
+void	print_conflicts(t_client *c, const t_resp *r)
 {
 	char	*fields[3];
 	char	copy[MAX_LINE];
 	int		i;
+	char	*filters[1];
+	char	filter[20];
 
 	if (!r)
 		return ;
@@ -272,7 +281,15 @@ void	print_conflicts(const t_resp *r)
 		if (copy_str(copy, r->rows[i], sizeof(copy)) == 0
 			&& split_fields(copy, ' ', fields, 3) == 3
 			&& strcmp(fields[0], "CONFLICT") == 0)
+		{
 			printf("Conflitto tra le prenotazioni %s e %s\n", fields[1], fields[2]);
+			snprintf(filter, sizeof(filter), " id=%s", fields[1]);
+			filters[0] = filter;
+			display_bookings(c, CMD_ALL, filters, 1);
+			snprintf(filter, sizeof(filter), " id=%s", fields[2]);
+			filters[0] = filter;
+			display_bookings(c, CMD_ALL, filters, 1);
+		}
 		else
 			printf("%s\n", r->rows[i]);
 		i++;
@@ -309,7 +326,7 @@ int run_menu(const char *titolo, const char *voci[], int count)
 			return (disable_raw_mode(), -1);
 
 		if (c == '\n' || c == '\r')
-			return (disable_raw_mode(), selected);
+			return (notify_sound(), disable_raw_mode(), selected);
 
 		if (c == '\033')
 		{
@@ -326,5 +343,37 @@ int run_menu(const char *titolo, const char *voci[], int count)
 				}
 			}
 		}
+	}
+}
+
+// disegna una tabella di bookings.
+// cmd puo essere CMD_ALL o CMD_MY, filters puo essere null
+// oppure contenere i filtri gia formattati [id=..., user=..., status=..., ecc].
+// Disegna i booking effettuando una richiesta al server.
+// Se un dato fornito è errato, non verrà stampato niente.
+void	display_bookings(t_client *c, const char *cmd, char **filters, int size)
+{
+	char	line[MAX_LINE];
+	t_resp	resp;
+	int		ret;
+	
+	if (!cmd || !c || (strcmp(cmd, CMD_ALL) != 0 && strcmp(cmd, CMD_MY) != 0))
+		return;
+	sprintf(line, "%s", cmd);
+	if (filters)
+	{
+		for (int i = 0; i < size; i++)
+			strcat(line, filters[i]);
+	}
+	ret = request(c, line, 1, &resp);
+	if (ret != RET_OK)
+	{
+		free_resp(&resp);
+		return;
+	}
+	if (resp.ok)
+	{
+		print_bookings(&resp);
+		free_resp(&resp);
 	}
 }

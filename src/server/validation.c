@@ -95,7 +95,7 @@ static const char	*check_book(char **argv, int argc)
 	int		duration;
 	int		past;
 
-	if (storage_find_station(argv[1]) == 0)
+	if (storage_find_station(argv[1]) == STORAGE_NOT_FOUND)
 		return (ERR_NO_SUCH_STATION);
 	if (argc != 5 || !fits(argv[1], MAX_STATION))
 		return (ERR_SYNTAX);

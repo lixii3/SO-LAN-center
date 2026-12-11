@@ -27,7 +27,7 @@ int main(int argc, char *argv[]) {
 	bzero(&client, sizeof(client));
 	client.role = R_GUEST;
 	client.fd = connect_server(serverIP);
-	ret = start_menu(&client);
+	ret = menu(&client);
 	if (ret == RET_LOST)
 		perror("Qualcosa è andato storto :(");
 	exit(0);

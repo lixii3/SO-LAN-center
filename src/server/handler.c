@@ -314,11 +314,13 @@ char	*exec_book(char **argv, t_session *session)
 	int			conflict_id;
 	int			ret;
 
+	/* non serve piu dato che faccio questo controllo in check_cmd
 	ret = storage_find_station(argv[1]);
 	if (ret == STORAGE_NOT_FOUND)
 		return (strdup(RESP_ERR " " ERR_NO_SUCH_STATION));
 	if (ret < 0)
 		return (strdup(RESP_ERR " " ERR_SERVER));
+	*/
 	// check_cmd ha gia' validato i formati: qui si converte soltanto
 	if (str_to_date(argv[2], &date) < 0)
 		return (strdup(RESP_ERR " " ERR_INVALID_DATE));

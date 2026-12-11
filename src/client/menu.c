@@ -25,7 +25,14 @@ static int	login_opt(t_client *c)
 			c->role = R_USER;
 	}
 	else
+	{
 		print_error(&resp);
+		wait_enter();
+		bzero(line, MAX_LINE);
+		resp_code(&resp, line, MAX_LINE);
+		if (strcmp(line, ERR_TOO_MANY_ATTEMPTS) == 0)
+			return (RET_END);
+	}
 	free_resp(&resp);
 	return (respCode);
 }
@@ -82,6 +89,14 @@ static int	book_opt(t_client *c)
 	t_resp	resp;
 
 	clear_screen();
+	// disegno postazioni in alto, se esistono
+	ret = request(c, CMD_STATIONS, 1, &resp);
+	if (ret != RET_OK)
+		return (free_resp(&resp), ret);
+	if (resp.ok)
+		print_stations(&resp);
+	free_resp(&resp);
+	
 	ret = ask_field("Quale postazione vuoi prenotare? (specifica il suo id)", station, 10);
 	ret = ask_date("In quale giorno? (GG-MM-AA)", date);
 	ret = ask_time("Dalle ore (HH:MM)", from);
@@ -110,15 +125,9 @@ static int	stations_opt(t_client *c)
 	if (ret != RET_OK)
 		return (free_resp(&resp), ret);
 	if (resp.ok)
-	{
 		print_stations(&resp);
-		wait_enter();
-	}
 	else
-	{
 		print_error(&resp);
-		wait_enter();
-	}
 	wait_enter();
 	return (free_resp(&resp), ret);
 }
@@ -160,6 +169,8 @@ static int	approve_opt(t_client *c)
 	t_resp	resp;
 
 	clear_screen();
+	display_bookings(c, CMD_ALL, NULL, 0);
+
 	id = -1;
 	ret = ask_id("ID della prenotazione da approvare", &id);
 	sprintf(line, "%s %d", CMD_APPROVE, id);
@@ -185,6 +196,8 @@ static int	set_opt(t_client *c)
 	id = -1;
 	status = "PENDING";
 	clear_screen();
+	display_bookings(c, CMD_ALL, NULL, 0);
+
 	ret = ask_id("ID della prenotazione", &id);
 	ret = ask_status("Nuovo stato (pending, approved, rejected)", &status);
 	sprintf(line, "%s %d %s", CMD_SET, id, status);
@@ -209,15 +222,14 @@ static int	conflicts_opt(t_client *c)
 	if (ret != RET_OK)
 		return (free_resp(&resp), ret);
 	if (resp.ok)
-		print_conflicts(&resp);
+		print_conflicts(c, &resp);
 	else
 		print_error(&resp);
 	wait_enter();
 	return (free_resp(&resp), ret);
 }
 
-
-int	start_menu(t_client *c)
+int	menu(t_client *c)
 {
 	int	ret;
 
@@ -238,7 +250,7 @@ int	start_menu(t_client *c)
 	}
 	if (ret != RET_OK)
 		return (ret);
-	return (start_menu(c));
+	return (menu(c));
 }
 
 int	guest_menu(t_client *c)
@@ -287,7 +299,7 @@ int	admin_menu(t_client *c)
 		"SEE ALL BOOKINGS", "APPROVE A BOOKING", "SET BOOKING STATE",
 		"SEE BOOKING CONFLICTS", "LOGOUT", "QUIT"};
 
-	int		choice;
+	int			choice;
 	choice = run_menu("LAN - CENTER", voci, 9);
 		switch (choice)
 	{
