@@ -1,7 +1,7 @@
-#include "../headers/net.h"
-#include "../headers/utils.h"
-#include "../headers/storage.h"
-#include "./server.h"
+#include "../../headers/net.h"
+#include "../../headers/utils.h"
+#include "../../headers/storage.h"
+#include "../../headers/server.h"
 
 // socket di ascolto, globale perche' deve vederlo l'handler di SIGINT
 static int	g_listen_socket = -1;

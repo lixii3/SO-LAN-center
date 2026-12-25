@@ -1,4 +1,4 @@
-#include "./client.h"
+#include "../../headers/client.h"
 #include <termios.h>
 /*
 ** Stampa a schermo: colori, tabelle, messaggi di errore.

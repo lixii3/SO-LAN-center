@@ -2,8 +2,8 @@
 ** Test dell'archivio delle prenotazioni (senza rete).
 ** Uso: make tests
 */
-#include "../headers/storage.h"
-#include "../headers/utils.h"
+#include "../../headers/storage.h"
+#include "../../headers/utils.h"
 #include <fcntl.h>
 #include <sys/wait.h>
 

@@ -1,4 +1,4 @@
-#include "./server.h"
+#include "../../headers/server.h"
 
 char	*exec_login(char **argv, t_session *session); 
 char	*exec_logout(char **argv, t_session *session);
@@ -131,7 +131,7 @@ static char	*storage_err(int code, int conflict_id)
 	return (strdup(RESP_ERR " " ERR_SERVER));
 }
 
-// aggiunge "\n" + row in fondo a *body (che puo' essere NULL: lista vuota).
+// aggiunge "\n" + row in fondo a *body (che puo' essere NULL).
 // ritorna 0 se ok, -1 in caso di errore (*body e' gia' stata liberata e vale NULL)
 static int	append_row(char **body, const char *row)
 {

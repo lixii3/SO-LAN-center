@@ -1,5 +1,5 @@
-#include "../headers/net.h"
-#include "../headers/utils.h"
+#include "../../headers/net.h"
+#include "../../headers/utils.h"
 
 // legge 1 riga dell'fd dentro line. Legge al massimo size caratteri della riga.
 // Ritorna il numero dicaratteri letti

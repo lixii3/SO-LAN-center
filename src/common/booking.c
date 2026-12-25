@@ -1,5 +1,5 @@
-#include "../headers/structs.h"
-#include "../headers/utils.h"
+#include "../../headers/structs.h"
+#include "../../headers/utils.h"
 
 // crea una prenotazione (da liberare con free). L'id vale 0: lo assegna
 // storage_add_booking (booking_op.c) al momento del salvataggio.

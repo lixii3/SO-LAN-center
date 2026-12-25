@@ -1,4 +1,4 @@
-#include "./client.h"
+#include "../../headers/client.h"
 
 /*
 ** Comunicazione con il server (vedi PROTOCOL.md).

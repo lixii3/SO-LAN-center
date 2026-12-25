@@ -1,4 +1,4 @@
-#include "./server.h"
+#include "../../headers/server.h"
 
 /*
 ** Validazione dei comandi del protocollo (vedi PROTOCOL.md).

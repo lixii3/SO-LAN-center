@@ -1,9 +1,9 @@
 #ifndef CLIENT_H
 #define CLIENT_H
 
-#include "../headers/net.h"
-#include "../headers/structs.h"
-#include "../headers/utils.h"
+#include "./net.h"
+#include "./structs.h"
+#include "./utils.h"
 
 // chi puo' vedere una voce: bit, cosi' si combinano con |
 
@@ -21,8 +21,8 @@
 
 // stampa
 
-#define BANNER_PATH "src/data/banner.txt"
-#define BYE_PATH "src/data/bye.txt"
+#define BANNER_PATH "data/banner.txt"
+#define BYE_PATH "data/bye.txt"
 
 // ritorno di input e azioni
 

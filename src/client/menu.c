@@ -1,5 +1,5 @@
-#include "./client.h"
-#include "../headers/utils.h"
+#include "../../headers/client.h"
+#include "../../headers/utils.h"
 
 static int	login_opt(t_client *c)
 {
@@ -89,6 +89,8 @@ static int	book_opt(t_client *c)
 	t_resp	resp;
 
 	clear_screen();
+	printf("Si accettano prenotazioni con durata minima 30 minuti, massima 4 ore, a multipli di 30 minuti.\n");
+	printf("Orari di apertura (10:00 - 23:00)\n");
 	// disegno postazioni in alto, se esistono
 	ret = request(c, CMD_STATIONS, 1, &resp);
 	if (ret != RET_OK)
@@ -108,7 +110,7 @@ static int	book_opt(t_client *c)
 	if (ret != RET_OK)
 		return (free_resp(&resp), ret);
 	if (resp.ok)
-		printf("Prenotazione effettuata con successo!\n");
+		printf("Prenotazione effettuata, in attesa di essere accettata da un admin!\n");
 	else
 		print_error(&resp);
 	wait_enter();

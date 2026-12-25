@@ -1,4 +1,4 @@
-#include "./client.h"
+#include "../../headers/client.h"
 #include <signal.h>
 
 static void	intHandler(int sig);

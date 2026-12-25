@@ -1,9 +1,9 @@
 #ifndef SERVER_H
 #define SERVER_H
 
-#include "../headers/net.h"
-#include "../headers/storage.h"
-#include "../headers/utils.h"
+#include "./net.h"
+#include "./storage.h"
+#include "./utils.h"
 #include <signal.h>
 #include <sys/wait.h>
 

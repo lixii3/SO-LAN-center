@@ -32,6 +32,9 @@ CLIENT_OBJ = $(addprefix $(OBJ_DIR)/client/, $(CLI_SRC:.c=.o)) \
 TEST_NAME = test_storage
 TEST_OBJ   = $(OBJ_DIR)/test/test_storage.o \
              $(filter-out $(OBJ_DIR)/server/server.o, $(SERVER_OBJ))
+CLIENT_TEST_NAME = test_clients
+CLIENT_TEST_OBJ = $(OBJ_DIR)/test/test_clients.o \
+                  $(OBJ_DIR)/common/net.o $(OBJ_DIR)/common/utils.o
 
 # --- Regole ------------------------------------------------------------------
 all: $(SERVER_NAME) $(CLIENT_NAME)
@@ -51,6 +54,9 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
 $(TEST_NAME): $(TEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@
 
+$(CLIENT_TEST_NAME): $(CLIENT_TEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@
+
 # compila ed esegue i test
 test: $(TEST_NAME)
 	./$(TEST_NAME)
@@ -63,8 +69,11 @@ IP ?= 127.0.0.1
 run-client: $(CLIENT_NAME)
 	./$(CLIENT_NAME) $(IP)
 
-valgrind: $(SERVER_NAME)
+valgrind-srv: $(SERVER_NAME)
 	valgrind --leak-check=full --show-leak-kinds=all --trace-children=yes ./$(SERVER_NAME)
+
+valgrind-cli: $(CLIENT_NAME)
+	valgrind --leak-check=full --show-leak-kinds=all --trace-children=yes ./$(CLIENT_NAME)
 
 -include $(wildcard $(OBJ_DIR)/*/*.d)
 
@@ -74,7 +83,7 @@ clean:
 
 # Cancella file oggetto ed eseguibili
 fclean: clean
-	rm -f $(SERVER_NAME) $(CLIENT_NAME) $(TEST_NAME)
+	rm -f $(SERVER_NAME) $(CLIENT_NAME) $(TEST_NAME) $(CLIENT_TEST_NAME)
 
 # Ricompila tutto da zero
 re: fclean all

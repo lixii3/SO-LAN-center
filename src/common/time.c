@@ -1,5 +1,5 @@
-#include "../headers/structs.h"
-#include "../headers/utils.h"
+#include "../../headers/structs.h"
+#include "../../headers/utils.h"
 #include <time.h>
 #include <ctype.h>
 
