@@ -12,9 +12,10 @@
 // --- lock --------------------------------------------------------------------
 
 // blocca il file.
-//type = F_RDLCK (lettura, condiviso: piu' lettori
+// type = F_RDLCK (lettura, condiviso: piu' lettori
 // insieme) oppure F_WRLCK (scrittura, esclusivo: nessun altro, ne' lettori
-// ne' scrittori). F_SETLKW = se il file e' gia' bloccato, ASPETTA.
+// ne' scrittori).
+// F_SETLKW = se il file e' gia' bloccato, ASPETTA.
 // ritorna 0 se ok, -1 in caso di errore
 int	lock_file(int fd, short type)
 {
