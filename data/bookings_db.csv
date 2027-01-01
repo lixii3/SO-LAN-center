@@ -13,3 +13,4 @@ id,postazione,richiedente,data,ora_inizio,ora_fine,stato
 12,NDS-01,lia,12-04-2027,14:00,16:00,PENDING
 12,NDS-01,sassa,12-04-2027,14:00,16:00,PENDING
 13,NDS-01,sassa,26-12-2026,16:00,17:30,APPROVED
+14,PS5-01,lia,12-01-2027,12:00,13:00,PENDING
