@@ -88,4 +88,4 @@ fclean: clean
 # Ricompila tutto da zero
 re: fclean all
 
-.PHONY: all run-server run-client test valgrind clean fclean re
+.PHONY: all run-server run-client test valgrind-srv valgrind-cli clean fclean re
